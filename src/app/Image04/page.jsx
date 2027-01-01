@@ -1,6 +1,6 @@
 import LeelaPage from "../components/LeelaPage";
 import description from "../assets/Leela04.jpg";
-import { getTextFiles, audioFilesByNumber } from "../imageConfigs";
+import { getTextFiles } from "../imageConfigs";
 
 export default function Page() {
     return (
@@ -8,7 +8,6 @@ export default function Page() {
             description={description}
             number="04"
             textFiles={getTextFiles("04")}
-            audioFiles={audioFilesByNumber["04"]}
         />
     );
 }
