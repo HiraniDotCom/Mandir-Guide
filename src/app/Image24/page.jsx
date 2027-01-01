@@ -1,5 +1,5 @@
 import LeelaPage from "../components/LeelaPage";
-import description from "../assets/Description24.jpg";
+import description from "../assets/Leela24.jpg";
 import { getTextFiles } from "../imageConfigs";
 
 export default function Page() {
