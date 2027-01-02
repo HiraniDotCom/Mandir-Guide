@@ -7,6 +7,12 @@ import read from "../assets/Read.png";
 import listen from "../assets/Listen.png";
 import { getAudioFiles } from "../imageConfigs";
 
+const languages = [
+    { key: "English", label: "English" },
+    { key: "Gujarati", label: "ગુજરાતી" },
+    { key: "Hindi", label: "हिंदी" },
+];
+
 export default function LeelaPage({
     description,
     number,
@@ -31,8 +37,15 @@ export default function LeelaPage({
         };
     }, [overlay]);
 
-    async function openText(language) {
-        setOverlay({ type: "loading", title: `${language} text` });
+    async function openLanguage(language) {
+        const src = audioFiles?.[language] ?? getAudioFiles(number)[language];
+        setOverlay({
+            type: "combined",
+            title: language,
+            text: null,
+            textError: null,
+            src,
+        });
 
         try {
             const response = await fetch(textFiles[language]);
@@ -44,38 +57,24 @@ export default function LeelaPage({
 
             const arrayBuffer = await response.arrayBuffer();
             const result = await mammoth.extractRawText({ arrayBuffer });
-            setOverlay({
-                type: "text",
-                title: `${language} text`,
-                text: result.value,
-            });
+            setOverlay((current) =>
+                current?.title === language
+                    ? { ...current, text: result.value }
+                    : current,
+            );
         } catch (error) {
-            setOverlay({
-                type: "error",
-                title: `${language} text`,
-                message:
-                    error instanceof Error
-                        ? error.message
-                        : "Could not load the text.",
-            });
+            setOverlay((current) =>
+                current?.title === language
+                    ? {
+                          ...current,
+                          textError:
+                              error instanceof Error
+                                  ? error.message
+                                  : "Could not load the text.",
+                      }
+                    : current,
+            );
         }
-    }
-
-    function openAudio(language) {
-        const src = audioFiles?.[language] ?? getAudioFiles(number)[language];
-        setOverlay(
-            src
-                ? {
-                      type: "audio",
-                      title: `${language} audio`,
-                      src,
-                  }
-                : {
-                      type: "error",
-                      title: `${language} audio`,
-                      message: `Audio is not available for Image${number}.`,
-                  },
-        );
     }
 
     return (
@@ -86,51 +85,19 @@ export default function LeelaPage({
                     alt={`Description${number}`}
                     className="w-40 h-auto py-2 m-2"
                 />
-                <div className="flex flex-col items-center justify-center pt-2 mt-5">
-                    <Image src={read} alt="Read" className="w-16 h-auto mb-1" />
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openText("English")}
-                    >
-                        Read in English
-                    </button>
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openText("Gujarati")}
-                    >
-                        ગુજરાતીમાં વાંચો
-                    </button>
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openText("Hindi")}
-                    >
-                        हिंदी में पढ़ें
-                    </button>
-                </div>
-                <div className="flex flex-col items-center justify-center p-5 m-5">
-                    <Image
-                        src={listen}
-                        alt="Listen"
-                        className="w-16 h-auto mb-1"
-                    />
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openAudio("English")}
-                    >
-                        Listen in English
-                    </button>
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openAudio("Gujarati")}
-                    >
-                        ગુજરાતીમાં સાંભળો
-                    </button>
-                    <button
-                        className="bg-purple-500 text-white px-4 py-2 mb-5 rounded hover:bg-purple-600"
-                        onClick={() => openAudio("Hindi")}
-                    >
-                        हिंदी में सुनें
-                    </button>
+                <div className="mt-5 flex w-full max-w-sm flex-col items-center justify-center pt-2">
+                    <div className="mt-3 flex w-full flex-col gap-3">
+                        {languages.map(({ key, label }) => (
+                            <button
+                                key={key}
+                                type="button"
+                                className="w-full rounded-lg bg-purple-500 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-purple-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+                                onClick={() => openLanguage(key)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
 
@@ -143,7 +110,7 @@ export default function LeelaPage({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="overlay-title"
-                        className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-6 text-gray-900 shadow-xl"
+                        className="relative max-h-[90dvh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-4 text-gray-900 shadow-xl sm:p-6"
                         onClick={(event) => event.stopPropagation()}
                     >
                         <button
@@ -156,31 +123,45 @@ export default function LeelaPage({
                         </button>
                         <h2
                             id="overlay-title"
-                            className="mb-5 pr-8 text-2xl font-semibold"
+                            className="mb-4 pr-8 text-xl font-semibold sm:text-2xl"
                         >
                             {overlay.title}
                         </h2>
-                        {overlay.type === "loading" && (
-                            <p className="text-gray-600">Loading text…</p>
-                        )}
-                        {overlay.type === "text" && (
-                            <div className="whitespace-pre-wrap wrap-break-words text-lg leading-8">
-                                {overlay.text}
+                        {overlay.type === "combined" && (
+                            <div className="flex flex-col gap-5">
+                                <div className="whitespace-pre-wrap wrap-break-words text-base leading-7 sm:text-lg sm:leading-8">
+                                    {overlay.text ??
+                                        (overlay.textError ? (
+                                            <p className="text-red-700">
+                                                {overlay.textError}
+                                            </p>
+                                        ) : (
+                                            <p className="text-gray-600">
+                                                Loading text…
+                                            </p>
+                                        ))}
+                                </div>
+                                {overlay.src ? (
+                                    <audio
+                                        key={overlay.src}
+                                        controls
+                                        preload="metadata"
+                                        className="w-full"
+                                    >
+                                        <source
+                                            src={overlay.src}
+                                            type="audio/mpeg"
+                                        />
+                                        Your browser does not support the audio
+                                        element.
+                                    </audio>
+                                ) : (
+                                    <p className="text-red-700">
+                                        Audio is not available for Image
+                                        {number}.
+                                    </p>
+                                )}
                             </div>
-                        )}
-                        {overlay.type === "audio" && (
-                            <audio
-                                key={overlay.src}
-                                controls
-                                autoPlay
-                                className="w-full"
-                            >
-                                <source src={overlay.src} type="audio/mpeg" />
-                                Your browser does not support the audio element.
-                            </audio>
-                        )}
-                        {overlay.type === "error" && (
-                            <p className="text-red-700">{overlay.message}</p>
                         )}
                     </div>
                 </div>
