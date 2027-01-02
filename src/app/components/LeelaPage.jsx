@@ -83,7 +83,7 @@ export default function LeelaPage({
                 <Image
                     src={description}
                     alt={`Description${number}`}
-                    className="w-40 h-auto py-2 m-2"
+                    className="w-60 h-auto py-4 m-2"
                 />
                 <div className="mt-5 flex w-full max-w-sm flex-col items-center justify-center pt-2">
                     <div className="mt-3 flex w-full flex-col gap-3">
@@ -91,7 +91,7 @@ export default function LeelaPage({
                             <button
                                 key={key}
                                 type="button"
-                                className="w-full rounded-lg bg-purple-500 px-5 py-3 text-base font-medium text-white shadow-sm hover:bg-purple-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+                                className="w-full rounded-lg bg-purple-500 px-5 py-3 text-3xl font-medium text-white shadow-sm hover:bg-purple-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
                                 onClick={() => openLanguage(key)}
                             >
                                 {label}
